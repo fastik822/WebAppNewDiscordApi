@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace WebAppNewDiscordApi.Entities
 {
@@ -11,10 +13,9 @@ namespace WebAppNewDiscordApi.Entities
         [StringLength(128, ErrorMessage = "ФИО не может быть длиннее 128 символов")]
         public string Fio { get; set; } = string.Empty;
 
-
-        [Required(ErrorMessage = "Login обязательно")]
-        [StringLength(16, ErrorMessage = "ФИО не может быть длиннее 16 символов")]
-        public string Login { get; set; } = String.Empty;
+        [Required(ErrorMessage = "Login обязателен")]
+        [StringLength(16, ErrorMessage = "Login не может быть длиннее 16 символов")]
+        public string Login { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Email обязателен")]
         [EmailAddress(ErrorMessage = "Некорректный формат email")]
@@ -32,7 +33,22 @@ namespace WebAppNewDiscordApi.Entities
         [StringLength(20, ErrorMessage = "Телефон не может быть длиннее 20 символов")]
         public string Phone { get; set; } = string.Empty;
 
-
         public bool IsEmailConfirmed { get; set; } = false;
+
+
+        [StringLength(32, ErrorMessage = "Отображаемое имя не может быть длиннее 32 символов")]
+        public string DisplayName { get; set; } = string.Empty;
+
+        [StringLength(128, ErrorMessage = "Статус не может быть длиннее 128 символов")]
+        public string Status { get; set; } = string.Empty;
+
+        [StringLength(256, ErrorMessage = "Ссылка на аватар не может быть длиннее 256 символов")]
+        public string AvatarUrl { get; set; } = string.Empty;
+
+
+        public ICollection<ChatUser> ChatUsers { get; set; } = new List<ChatUser>();
+        public ICollection<Message> Messages { get; set; } = new List<Message>();
+
+
     }
 }

@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 using WebAppNewDiscordApi.DataMappers;
-using WebAppNewDiscordApi.DataTransferObjects;
 using WebAppNewDiscordApi.DataTransferRequestObjects;
 using WebAppNewDiscordApi.Entities;
 using WebAppNewDiscordApi.Services;
@@ -23,36 +22,54 @@ namespace WebAppNewDiscordApi.Controllers
         [HttpPost("GetUserByEmail")]
         public async Task<IActionResult> GetUserByEmail([FromBody] UserLoginEmailDto login)
         {
-            if (string.IsNullOrEmpty(login.Email) || string.IsNullOrEmpty(login.Password))
+            try
             {
-                return BadRequest("User data is required");
-            }
+                if (string.IsNullOrEmpty(login.Email) || string.IsNullOrEmpty(login.Password))
+                {
+                    return BadRequest("User data is required");
+                }
 
-            User user = await _userService.GetUserAsync(login.Email, login.Password);
-            if (user == null)
+                User user = await _userService.GetUserAsync(login.Email, login.Password);
+                if (user == null)
+                {
+                    return NotFound($"User {login.Email} Not Found");
+                }
+
+                return Ok(UserResponseMapper.MapToDto(user));
+            }
+            catch (Exception ex)
             {
-                return NotFound($"User {login.Email} Not Found");
+                Console.WriteLine($"🔥 Exception in GetUserByEmail: {ex.Message}");
+                Console.WriteLine(ex.StackTrace);
+                return StatusCode(500, "Internal server error: " + ex.Message);
             }
-
-            return Ok(UserResponseMapper.MapToDto(user));
         }
 
         [HttpPost("GetUserByPhone")]
         public async Task<IActionResult> GetUserByPhone([FromBody] UserLoginPhoneDto login)
         {
-            if (!ModelState.IsValid)
+            try
             {
-                return BadRequest(ModelState);
-            }
+                if (!ModelState.IsValid)
+                {
+                    return BadRequest(ModelState);
+                }
 
-            User user = await _userService.GetUserAsync(login.Phone, login.Password);
-            if (user == null)
+                User user = await _userService.GetUserAsync(login.Phone, login.Password);
+                if (user == null)
+                {
+                    return NotFound($"User {login.Phone} Not Found");
+                }
+
+                // нужно убрать из ответа секретные поля + ненужные
+                return Ok(UserResponseMapper.MapToDto(user));
+            }
+            catch (Exception ex)
             {
-                return NotFound($"User {login.Phone} Not Found");
+                Console.WriteLine($"🔥 Exception in GetUserByPhone: {ex.Message}");
+                Console.WriteLine(ex.StackTrace);
+                return StatusCode(500, "Internal server error: " + ex.Message);
             }
-
-            // нужно убрать из ответа секретные поля + ненужные
-            return Ok(UserResponseMapper.MapToDto(user));
         }
 
         [HttpPost("RegisterUser")]

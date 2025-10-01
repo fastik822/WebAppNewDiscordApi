@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace WebAppNewDiscordApi.DataTransferObjects
+namespace WebAppNewDiscordApi.DataTransferRequestObjects
 {
     public class UserLoginEmailDto
     {
