@@ -47,5 +47,23 @@ namespace WebAppNewDiscordApi.Controllers
 
             return Ok("Avatar updated successfully");
         }
+
+        
+        [HttpGet("All")]
+        public async Task<IActionResult> GetAllUsers()
+        {
+            var users = await _context.Users
+                .Select(u => new {
+                    u.Id,
+                    u.Fio,
+                    u.Login,
+                    u.Email,
+                    u.AvatarUrl
+                })
+                .ToListAsync();
+
+            return Ok(users);
+        }
+
     }
 }
